@@ -148,6 +148,15 @@
         <p>2025 Built with passion for pixels.</p>
     </footer>
     
-    <script src="main_canvas.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./lib/three/three.webgpu.js",
+            "three/webgpu": "./lib/three/three.webgpu.js",
+            "three/tsl": "./lib/three/three.tsl.js"
+        }
+    }
+    </script>
+    <script type="module" src="snow.js"></script>
 </body>
 </html>

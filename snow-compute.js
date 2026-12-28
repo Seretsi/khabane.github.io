@@ -25,14 +25,20 @@
 //   - hash(instanceIndex.add(time)) gives a cheap per-particle random value in [0, 1).
 
 import { Fn, instanceIndex } from 'three/tsl';
+import {deltaTime, time, sin, cos, hash, If, float, vec3, mod} from 'three/tsl';
 
 export function createSnowUpdate({ positions, velocities, attribs, bounds, count }) {
     return Fn(() => {
         const position = positions.element(instanceIndex);
         const velocity = velocities.element(instanceIndex);
+        let diameter = attribs.element(instanceIndex).x;
 
-        // TODO: integrate position from velocity (fall + sinusoidal drift)
-        // TODO: respawn above the top edge when position.y < -diameter
-        // TODO: optionally wrap horizontally when x leaves [0, bounds.x]
+        let step = deltaTime.mul(60);
+        position.y.subAssign(velocity.y.mul(step));
+        position.x.addAssign(velocity.x.add(sin(position.y.mul(float(0.01))).mul(float(0.3))).mul(step));
+        If (position.y.lessThan(diameter.negate()), () => {
+            position.y.assign(bounds.y.add(diameter));
+            position.x.assign(hash(instanceIndex.toFloat().add(time)).mul(bounds.x));
+        }); 
     })().compute(count);
 }

@@ -21,7 +21,7 @@
     </nav>
     
     <section id="home">
-        <h1 class="hero-title">Graphics Research Engineering </h1>
+        <h1 class="hero-title">Graphics Research/Engineering </h1>
         <p class="hero-subtitle">Peddling in pixels. Specializing in real-time rendering, GPU programming, and machine learning applications.</p>
     </section>
     
@@ -145,9 +145,18 @@
     </section>
     
     <footer>
-        <p>2025 Built with passion for pixels.</p>
+        <p>2025 Built with webgpu and THREES.</p>
     </footer>
     
-    <script src="main_canvas.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./lib/three/three.webgpu.js",
+            "three/webgpu": "./lib/three/three.webgpu.js",
+            "three/tsl": "./lib/three/three.tsl.js"
+        }
+    }
+    </script>
+    <script type="module" src="snow.js"></script>
 </body>
 </html>

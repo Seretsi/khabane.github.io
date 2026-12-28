@@ -2,7 +2,7 @@
 // Falls back to WebGL2 automatically on browsers without WebGPU.
 
 import * as THREE from 'three/webgpu';
-import { Fn, instanceIndex, instancedArray, uniform, hash, vec2, vec3, uv, length, smoothstep, float, varying } from 'three/tsl';
+import { instancedArray, uniform, vec3, uv, length, smoothstep, float, varying } from 'three/tsl';
 import { createSnowUpdate } from './snow-compute.js';
 
 const COUNT = 400;
@@ -27,24 +27,15 @@ async function main() {
     const attribs    = instancedArray(COUNT, 'vec2'); // x = diameter px, y = opacity
     const bounds     = uniform(new THREE.Vector2(window.innerWidth, window.innerHeight));
 
-    // --- Init compute: scatter flakes across the screen (runs once) ----------
-    const init = Fn(() => {
-        const i = instanceIndex;
-        positions.element(i).assign(vec3(
-            hash(i).mul(bounds.x),
-            hash(i.add(1)).mul(bounds.y),
-            0
-        ));
-        velocities.element(i).assign(vec3(
-            hash(i.add(2)).mul(0.5).sub(0.25), // drift
-            hash(i.add(3)).mul(1.5).add(0.5),  // fall speed
-            0
-        ));
-        attribs.element(i).assign(vec2(
-            hash(i.add(4)).mul(3).add(1).mul(2), // diameter
-            hash(i.add(5)).mul(0.6).add(0.2)     // opacity
-        ));
-    })().compute(COUNT);
+    const pos = positions.value.array, vel = velocities.value.array, att = attribs.value.array;
+    for (let i = 0; i < COUNT; i++) {
+        pos[i * 3]     = Math.random() * window.innerWidth;
+        pos[i * 3 + 1] = Math.random() * window.innerHeight;
+        vel[i * 3]     = Math.random() * 0.5 - 0.25;      // drift
+        vel[i * 3 + 1] = Math.random() * 1.5 + 0.5;       // fall speed
+        att[i * 2]     = (Math.random() * 3 + 1) * 2;     // diameter
+        att[i * 2 + 1] = Math.random() * 0.6 + 0.2;       // opacity
+    }
 
     // --- Per-frame update: see snow-compute.js --------------------------------
     const update = createSnowUpdate({ positions, velocities, attribs, bounds, count: COUNT });
@@ -63,7 +54,6 @@ async function main() {
     snow.frustumCulled = false;
     scene.add(snow);
 
-    await renderer.computeAsync(init);
 
     window.addEventListener('resize', () => {
         const w = window.innerWidth, h = window.innerHeight;
